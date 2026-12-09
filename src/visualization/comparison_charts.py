@@ -255,7 +255,12 @@ def plot_scalability(
             label=mode.display_name,
         )
 
-    ax.set_xlabel("Dataset Size (points)" if x_axis == "dataset_size" else "Number of Workers")
+    if x_axis == "dataset_size":
+        is_graph = any("Graph Processing" in record.config.algorithm for record in records)
+        x_label = "Dataset Size (nodes)" if is_graph else "Dataset Size (points)"
+    else:
+        x_label = "Number of Workers"
+    ax.set_xlabel(x_label)
     ax.set_ylabel("Execution Time (seconds)")
     ax.set_title(chart_title, fontweight="bold", pad=12)
     ax.grid(True, linestyle="--", alpha=0.4)
