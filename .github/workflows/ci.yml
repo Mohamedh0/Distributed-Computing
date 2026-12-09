@@ -26,7 +26,7 @@ jobs:
         run: uv sync --python 3.12
 
       - name: Lint with Ruff
-        run: uv run --python 3.12 ruff check src tests main.py
+        run: uv run --python 3.12 ruff check src tests
 
-      - name: Run automated unittest suite
-        run: uv run --python 3.12 python -m unittest discover -s tests -v
+      - name: Run automated pytest suite
+        run: uv run --python 3.12 pytest

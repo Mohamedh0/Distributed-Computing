@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from threading import Event
 import time
+from threading import Event
 
 import numpy as np
 

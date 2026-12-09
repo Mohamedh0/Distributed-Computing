@@ -7,13 +7,13 @@ GUI framework (Tkinter / PySide6 / PyQt6) without global pyplot state leaks.
 
 from __future__ import annotations
 
-from collections import defaultdict
 import io
+from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
-import numpy as np
 
 from src.models import ExecutionMode, ExperimentRecord
 from src.monitoring.metrics import compute_scalability, enrich_records_with_speedup
@@ -83,7 +83,7 @@ def plot_execution_time_comparison(
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
 
-    for bar, val in zip(bars, values):
+    for bar, val in zip(bars, values, strict=True):
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             bar.get_height(),
@@ -150,7 +150,7 @@ def plot_speedup_comparison(
     ax.set_axisbelow(True)
     ax.legend(loc="upper left", fontsize=8)
 
-    for bar, val in zip(bars, values):
+    for bar, val in zip(bars, values, strict=True):
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             bar.get_height(),
@@ -203,7 +203,7 @@ def plot_efficiency_comparison(
     ax.set_axisbelow(True)
     ax.legend(loc="upper right", fontsize=8)
 
-    for bar, val in zip(bars, values):
+    for bar, val in zip(bars, values, strict=True):
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             bar.get_height(),
@@ -346,7 +346,7 @@ def plot_worker_utilization(
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
 
-    for bar, val in zip(bars, values):
+    for bar, val in zip(bars, values, strict=True):
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             bar.get_height(),

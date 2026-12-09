@@ -6,11 +6,11 @@ share a unified schema for execution, benchmarking, visualization, and reporting
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
-import uuid
 
 
 class ExecutionMode(str, Enum):

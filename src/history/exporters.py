@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
 import io
+from datetime import datetime, timezone
 from pathlib import Path
 
 from reportlab.lib import colors

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import uuid
 from copy import deepcopy
 from threading import Event
 from typing import Any
-import uuid
 
 import numpy as np
 

@@ -9,10 +9,10 @@ Supports:
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor, as_completed
 import os
-from threading import Event
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from threading import Event
 from typing import Any
 
 import numpy as np

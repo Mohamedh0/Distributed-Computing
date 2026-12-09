@@ -36,7 +36,7 @@ def generate_synthetic_dataset(
     counts = [base_count + (1 if i < remainder else 0) for i in range(n_clusters)]
 
     blocks: list[np.ndarray] = []
-    for center, count in zip(centers, counts):
+    for center, count in zip(centers, counts, strict=True):
         if count > 0:
             points = rng.normal(loc=center, scale=cluster_std, size=(count, n_features))
             blocks.append(points)

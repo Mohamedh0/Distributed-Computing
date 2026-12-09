@@ -8,8 +8,8 @@ creation overhead, and handles simulated/real worker failures via recovery.
 from __future__ import annotations
 
 import os
-from threading import Event
 import time
+from threading import Event
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
