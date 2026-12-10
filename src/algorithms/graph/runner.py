@@ -24,7 +24,6 @@ from src.models import (
 )
 from src.monitoring.metrics import enrich_records_with_speedup
 
-
 _OPERATION_TITLES = {
     "bfs": "BFS",
     "breadth_first_search": "BFS",
