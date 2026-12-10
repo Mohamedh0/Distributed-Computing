@@ -173,3 +173,30 @@ To run with verbose output or filter a specific test file:
 ```powershell
 uv run pytest tests/test_kmeans_engines.py -v
 ```
+
+
+## Problem 2: Graph Processing
+
+The graph module is implemented under src/algorithms/graph/ and follows the shared BaseAlgorithm and experiment-metrics interfaces.
+
+- core.py: undirected graph creation/loading, BFS, unweighted shortest path, degree centrality, and PageRank.
+- sequential.py: single-process baseline.
+- multicore.py: Python multiprocessing with configurable chunk size and scheduling.
+- distributed.py: Dask Distributed execution.
+- runner.py: mode selection, same-graph benchmarking, and experiment-history integration.
+
+CSV input uses an edge list with source,target columns (a header is optional). To run a small comparison of all four operations in all three modes, run: python run_graph_project.py
+
+Each run creates a separate reports/graph_run_<timestamp>/ folder with per-operation comparison charts and PDF reports plus a combined CSV. Graph experiment history is stored separately in data/graph_experiments.db.
+
+## Combined K-Means and Graph Launcher
+
+Use run_combined_project.py to choose K-Means or Graph Processing from one launcher. The existing run_project.py and run_graph_project.py remain available.
+
+Interactive use: python run_combined_project.py
+
+Direct selection examples:
+- python run_combined_project.py --algorithm kmeans
+- python run_combined_project.py --algorithm graph --operation page_rank
+
+The combined launcher stores its history separately in data/combined_experiments.db and writes each run to a new reports/combined_runs/ folder.
