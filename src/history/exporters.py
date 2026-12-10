@@ -65,6 +65,11 @@ CSV_FIELDNAMES = [
     "notes",
 ]
 
+MONTE_CARLO_FIELDS = (
+    "simulation_count", "average_portfolio_return", "loss_probability",
+    "var_confidence", "value_at_risk", "worst_portfolio_value",
+)
+
 
 def export_to_csv(
     records: list[ExperimentRecord],
@@ -76,10 +81,16 @@ def export_to_csv(
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
     with out_file.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_FIELDNAMES)
+        risk_fields = MONTE_CARLO_FIELDS if any(
+            "value_at_risk" in record.result_summary for record in records
+        ) else ()
+        writer = csv.DictWriter(f, fieldnames=[*CSV_FIELDNAMES, *risk_fields])
         writer.writeheader()
         for rec in records:
-            writer.writerow(rec.to_flat_dict())
+            writer.writerow({
+                **rec.to_flat_dict(),
+                **{key: rec.result_summary.get(key, "") for key in risk_fields},
+            })
 
     return out_file
 
@@ -255,6 +266,31 @@ def export_to_pdf_report(
         )
     )
     story.append(detail_table)
+
+    risk_rows = [["Mode", "Scenarios", "Mean return", "Loss probability", "VaR", "Worst value"]]
+    for record in records:
+        risk = record.result_summary
+        if "value_at_risk" in risk:
+            risk_rows.append([
+                record.config.mode.display_name,
+                f"{risk['simulation_count']:,}",
+                f"{risk['average_portfolio_return']:.2%}",
+                f"{risk['loss_probability']:.2%}",
+                f"{risk['value_at_risk']:,.2f} ({risk['var_confidence']:.0%})",
+                f"{risk['worst_portfolio_value']:,.2f}",
+            ])
+    if len(risk_rows) > 1:
+        story.append(Spacer(1, 12))
+        story.append(Paragraph("Monte Carlo Portfolio Risk", heading_style))
+        risk_table = Table(risk_rows, repeatRows=1)
+        risk_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0F172A")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("ALIGN", (1, 1), (-1, -1), "RIGHT"),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+        ]))
+        story.append(risk_table)
 
     # 3. Fault Tolerance Events (if any occurred)
     all_faults = [
