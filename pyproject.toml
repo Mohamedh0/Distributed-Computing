@@ -47,9 +47,13 @@ dev = [
     "ruff>=0.4.0",
 ]
 
+[project.scripts]
+distributed-gui = "src.gui.main_window:launch_gui"
+distributed-bench = "benchmarks.run_benchmarks:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src*", "benchmarks*"]
 exclude = ["src.distributed_kmeans*"]
 
 [tool.pytest.ini_options]

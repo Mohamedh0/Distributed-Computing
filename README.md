@@ -1,56 +1,59 @@
-# Distributed Computing — K-Means, Performance Comparison & Experiment History
+# Distributed Computing Benchmark Studio
 
-A modular Python backend for the **Distributed Computing Final Project**, built under `src/` so multiple engineers can plug in different algorithms (K-Means Clustering, Graph Processing, Monte Carlo Simulation) on top of a shared monitoring, performance comparison, and reporting architecture.
+A complete Python desktop application and benchmarking suite for the **Distributed Computing Final Project**, implementing **all three required computational problems** across **Sequential**, **Multi-Core (`multiprocessing`)**, and **Distributed (`Dask Distributed`)** execution modes, with real-time monitoring, interactive performance comparison charts, SQLite experiment history, and CSV/PDF reporting.
 
-## Implemented Components
+## Features
 
-- **Problem 1: Manual Large-Scale K-Means Clustering** (`src/algorithms/kmeans/`)
-  - **100% manual NumPy implementation** (no `scikit-learn` in the core algorithm; `validate_with_sklearn` is provided strictly as an optional validation utility).
-  - **Mode 1 — Sequential** (`sequential.py`): Single-process execution.
-  - **Mode 2 — Multi-Core** (`multicore.py`): Parallel chunk processing via Python `multiprocessing` (`ProcessPoolExecutor`), supporting **Static** & **Dynamic** scheduling, **Load Balancing**, and **Fault Tolerance** simulation & recovery.
-  - **Mode 3 — Distributed** (`distributed.py`): Distributed chunk execution across **Dask Distributed** workers with partial-sum aggregation, communication overhead tracking, and worker fault recovery.
-  - **Pluggable Base Interface** (`src/algorithms/base.py`): `BaseAlgorithm` contract ready for Graph Processing and Monte Carlo engineers.
-- **Monitoring & Performance Metrics** (`src/monitoring/`)
-  - Real-time CPU & RAM sampling (`psutil`, including worker child processes).
-  - Execution Time, Speedup ($S = T_{\text{seq}} / T_{\text{par}}$), Parallel Efficiency ($E = S / P$), Scalability, Load Imbalance Ratio, Worker Utilization, and Communication Overhead.
-- **Section 5: Performance Comparison Charts** (`src/visualization/comparison_charts.py`)
-  - Matplotlib `Figure` generators (GUI-agnostic & headless-safe) comparing all three modes:
-    - Execution Time Comparison
-    - Speedup Comparison (with ideal linear speedup line)
-    - Parallel Efficiency Comparison
-    - Scalability (vs Dataset Size or Worker Count)
-    - Memory Consumption Comparison (Avg vs Peak RAM)
-    - Worker Utilization Comparison
-    - Task Distribution Across Workers
-    - Compute vs Communication & Task Creation Overhead Breakdown
-- **Section 6: Experiment History & CSV / PDF Reports** (`src/history/`)
-  - `ExperimentHistoryStore`: SQLite-backed persistence (`save`, `get`, `list_all`, `compare`, `delete`, `clear`).
-  - `export_to_csv`: Flat structured CSV export of experiment configurations and performance metrics.
-  - `export_to_pdf_report`: Multi-page ReportLab PDF performance report with summary tables, detailed run logs, fault-tolerance recovery logs, and embedded comparison charts.
+- **Three Computational Problems (All 3 Execution Modes Each)**
+  - **Problem 1 — Large-Scale K-Means Clustering** (`src/algorithms/kmeans/`): 100% manual NumPy implementation (`kmeans++`/random init, vectorized distances, partial-sum aggregation, optional `scikit-learn` validation).
+  - **Problem 2 — Large-Scale Graph Processing** (`src/algorithms/graph/`): BFS, Shortest Path, PageRank, and Degree Centrality.
+  - **Problem 3 — Large-Scale Monte Carlo Simulation** (`src/algorithms/monte_carlo/`): Financial portfolio risk simulation (expected return, probability of loss, Value at Risk, worst-case loss).
+- **Advanced Distributed Features (Section 5)**
+  - **Static & Dynamic Task Scheduling**
+  - **Load Balancing** (balanced chunking + per-worker load imbalance & utilization metrics)
+  - **Fault Tolerance Simulation & Recovery** (simulated worker failure detection, rescheduling, and recovery logging)
+  - **Chunk-Size Optimization** (`100`, `1,000`, `10,000`, `50,000`, or custom)
+  - **Real-Time Performance Monitoring** (`psutil` CPU & RAM across parent and worker processes)
+- **6-Screen Desktop GUI** (`gui_app.py` / `src/gui/`)
+  1. **Main Dashboard** — Hardware specs (CPU cores, RAM), algorithms, execution modes, recent runs.
+  2. **Algorithm Selection** — Inspect and pick K-Means, Graph Processing, or Monte Carlo.
+  3. **Experiment Configuration** — Dataset generation or `.csv`/`.npy` upload, algorithm parameters, workers, chunk size, scheduling, load balancing, fault simulation.
+  4. **Execution Monitoring** — Responsive background-threaded execution with Start/Stop, live progress bar, CPU/RAM, worker table, and Fault Recovery log.
+  5. **Performance Comparison** — Interactive embedded Matplotlib charts comparing Sequential, Multi-Core, and Distributed modes (Execution Time, Speedup, Efficiency, Scalability, Memory, Worker Utilization, Overhead Breakdown, Task Distribution) + PNG export.
+  6. **Experiment History** — SQLite history table, multi-run comparison, **Export CSV**, and **Generate PDF Performance Report**.
+- **Unified Benchmark Suite** (`benchmarks/run_benchmarks.py`) — Runs `quick` or `full` PDF-scale benchmarks across all 3 problems and generates charts, CSV, PDF, and Markdown summaries.
+- **Final Report** — See [FINAL_REPORT.md](FINAL_REPORT.md) for the complete architecture, methodology, fault-tolerance documentation, and performance evaluation framework.
 
 ## Project Structure
 
 ```text
 ├── pyproject.toml
+├── gui_app.py                         # Desktop GUI launcher (6 screens)
+├── run_project.py                     # Quick K-Means CLI runner
+├── FINAL_REPORT.md                    # Complete Final Project Report
+├── benchmarks/
+│   └── run_benchmarks.py              # Unified quick/full benchmark suite
 ├── src/
-│   ├── models.py                      # Shared ExperimentConfig, PerformanceMetrics, ExperimentRecord, etc.
-│   ├── data/dataset.py                # Synthetic Gaussian dataset generator, CSV/NPY loader, chunking
+│   ├── models.py                      # Shared config, metrics, fault & history models
+│   ├── data/dataset.py                # Synthetic dataset generator, CSV/NPY loader, chunking
 │   ├── algorithms/
-│   │   ├── base.py                    # BaseAlgorithm abstract interface (for Graph & Monte Carlo too)
-│   │   └── kmeans/
-│   │       ├── core.py                # Pure manual NumPy K-Means primitives + optional sklearn validator
-│   │       ├── sequential.py          # Mode 1: Sequential
-│   │       ├── multicore.py           # Mode 2: Multi-Core (multiprocessing)
-│   │       ├── distributed.py         # Mode 3: Distributed (Dask Distributed)
-│   │       └── runner.py              # KMeansAlgorithm & 3-mode benchmark runner
+│   │   ├── base.py                    # BaseAlgorithm abstract interface
+│   │   ├── kmeans/                    # Problem 1: Manual K-Means (Seq, Multi-Core, Dask)
+│   │   ├── graph/                     # Problem 2: Graph Processing (Seq, Multi-Core, Dask)
+│   │   └── monte_carlo/               # Problem 3: Monte Carlo Simulation (Seq, Multi-Core, Dask)
 │   ├── monitoring/
 │   │   ├── monitor.py                 # System CPU & RAM monitor (psutil)
 │   │   └── metrics.py                 # Speedup, Efficiency, Scalability, Load Imbalance
 │   ├── visualization/
-│   │   └── comparison_charts.py       # Section 5: Performance Comparison charts
-│   └── history/
-│       ├── store.py                   # Section 6: SQLite Experiment History store
-│       └── exporters.py               # Section 6: CSV & PDF Report exporters
+│   │   └── comparison_charts.py       # 8 Performance Comparison Matplotlib charts
+│   ├── history/
+│   │   ├── store.py                   # SQLite Experiment History store
+│   │   └── exporters.py               # CSV & multi-page PDF Report exporters
+│   └── gui/
+│       ├── registry.py                # Algorithm metadata & factory registry
+│       ├── theme.py                   # Modern ttk styling
+│       ├── main_window.py             # Main window + sidebar navigation
+│       └── screens/                   # Screens 1–6 (dashboard, select, config, monitor, charts, history)
 └── tests/
     ├── conftest.py
     ├── test_dataset.py
@@ -58,12 +61,11 @@ A modular Python backend for the **Distributed Computing Final Project**, built 
     ├── test_kmeans_engines.py
     ├── test_monitoring_and_metrics.py
     ├── test_visualization.py
-    └── test_history_and_export.py
+    ├── test_history_and_export.py
+    └── test_benchmarks_and_gui.py
 ```
 
 ## Setup & Virtual Environment (Recommended: `uv`)
-
-This project uses [`uv`](https://docs.astral.sh/uv/) and `pyproject.toml` for fast, reproducible environment management.
 
 ### 1. Install `uv` (if not already installed)
 
@@ -77,126 +79,48 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-### 2. Create the virtual environment and sync all dependencies
-
-From the project root directory:
+### 2. Create the virtual environment and sync dependencies
 
 ```powershell
-# Create .venv (optional — `uv sync` also creates it automatically)
-uv venv
-
-# Install all project + dev/test dependencies (numpy, dask[distributed], psutil, matplotlib, reportlab, pytest, scikit-learn)
-uv sync --extra dev
+# Creates .venv automatically and installs all runtime + dev dependencies
+uv sync
 ```
 
-### 3. Activate the virtual environment (optional when using `uv run`)
-
-**Windows (PowerShell):**
+*(Optional activation if you prefer running commands without `uv run`:)*
 ```powershell
+# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
-```
 
-**macOS / Linux:**
-```bash
+# macOS / Linux
 source .venv/bin/activate
 ```
 
-### 4. Useful `uv` commands
+## Running the Application
 
+### Launch the 6-Screen Desktop GUI
 ```powershell
-# Run the test suite inside .venv
-uv run pytest
-
-# Run a Python script inside .venv
-uv run python your_script.py
-
-# Add a new runtime dependency (updates pyproject.toml & uv.lock)
-uv add <package-name>
-
-# Add a dev-only dependency
-uv add --optional dev <package-name>
-
-# Re-sync environment after pulling changes to pyproject.toml
-uv sync --extra dev
+uv run python gui_app.py
 ```
 
-> **Alternative (standard `pip`):** If you prefer standard `venv` + `pip`:
-> ```powershell
-> python -m venv .venv
-> .\.venv\Scripts\Activate.ps1
-> python -m pip install -e ".[dev]"
-> python -m pytest
-> ```
+### Run the Unified Benchmark Suite
+```powershell
+# Fast end-to-end verification across K-Means, Graph Processing, and Monte Carlo
+uv run python benchmarks/run_benchmarks.py --profile quick
 
-## Quick Usage Example
-
-```python
-from src.algorithms.kmeans import KMeansAlgorithm
-from src.history import ExperimentHistoryStore, export_to_csv, export_to_pdf_report
-from src.models import ExecutionMode, ExperimentConfig, SchedulingStrategy
-from src.visualization import generate_all_comparison_charts
-
-store = ExperimentHistoryStore("data/experiments.db")
-algo = KMeansAlgorithm()
-
-config = ExperimentConfig(
-    algorithm="K-Means Clustering",
-    mode=ExecutionMode.SEQUENTIAL,
-    dataset_size=10_000,
-    n_workers=4,
-    chunk_size=2_500,
-    scheduling=SchedulingStrategy.DYNAMIC,
-    load_balancing=True,
-    random_seed=42,
-    algorithm_params={"n_clusters": 5, "n_features": 4, "max_iter": 50, "tol": 1e-4},
-)
-
-# Run Sequential, Multi-Core, and Distributed on the same dataset and save to history
-records = algo.benchmark_all_modes(config, history_store=store)
-
-# Generate all Performance Comparison charts
-generate_all_comparison_charts(records, output_dir="reports/charts")
-
-# Export Experiment History to CSV and PDF Performance Report
-export_to_csv(records, "reports/experiments.csv")
-export_to_pdf_report(records, "reports/performance_report.pdf")
+# Full PDF-scale benchmarks (K-Means 10K/100K/1M, Graph densities, Monte Carlo 100K/1M/10M)
+uv run python benchmarks/run_benchmarks.py --profile full
 ```
 
-## Running Tests
+All outputs are saved automatically to:
+- `data/experiments.db` (SQLite Experiment History)
+- `reports/charts/*.png` (All comparison charts)
+- `reports/experiments.csv` (CSV export)
+- `reports/performance_report.pdf` (Multi-page PDF report with embedded charts)
+- `reports/benchmark_summary.md` (Markdown summary tables)
+
+## Linting & Testing
 
 ```powershell
+uv run ruff check src tests benchmarks gui_app.py
 uv run pytest
 ```
-
-To run with verbose output or filter a specific test file:
-
-```powershell
-uv run pytest tests/test_kmeans_engines.py -v
-```
-
-
-## Problem 2: Graph Processing
-
-The graph module is implemented under src/algorithms/graph/ and follows the shared BaseAlgorithm and experiment-metrics interfaces.
-
-- core.py: undirected graph creation/loading, BFS, unweighted shortest path, degree centrality, and PageRank.
-- sequential.py: single-process baseline.
-- multicore.py: Python multiprocessing with configurable chunk size and scheduling.
-- distributed.py: Dask Distributed execution.
-- runner.py: mode selection, same-graph benchmarking, and experiment-history integration.
-
-CSV input uses an edge list with source,target columns (a header is optional). To run a small comparison of all four operations in all three modes, run: python run_graph_project.py
-
-Each run creates a separate reports/graph_run_<timestamp>/ folder with per-operation comparison charts and PDF reports plus a combined CSV. Graph experiment history is stored separately in data/graph_experiments.db.
-
-## Combined K-Means and Graph Launcher
-
-Use run_combined_project.py to choose K-Means or Graph Processing from one launcher. The existing run_project.py and run_graph_project.py remain available.
-
-Interactive use: python run_combined_project.py
-
-Direct selection examples:
-- python run_combined_project.py --algorithm kmeans
-- python run_combined_project.py --algorithm graph --operation page_rank
-
-The combined launcher stores its history separately in data/combined_experiments.db and writes each run to a new reports/combined_runs/ folder.
